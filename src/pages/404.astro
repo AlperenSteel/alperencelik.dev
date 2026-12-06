@@ -1,0 +1,29 @@
+---
+import Base from '../layouts/Base.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import { HOME, useT } from '../i18n/ui';
+
+const tr = useT('tr');
+const en = useT('en');
+---
+
+<Base lang="tr" title="404 · Yusuf Alperen Çelik" noindex>
+  <Nav lang="tr" sections={false} />
+  <main id="main">
+    <div class="wrap nf">
+      <span class="code">404</span>
+      <h2>{tr('404.h')}</h2>
+      <p>{tr('404.p')} <span lang="en">{en('404.p')}</span></p>
+      <div class="actions">
+        <a class="btn primary" href={HOME.tr}>{tr('404.back')}</a>
+        <a class="btn ghost" href={HOME.en} lang="en">{en('404.back')}</a>
+      </div>
+    </div>
+  </main>
+  <Footer lang="tr" />
+</Base>
+
+<script>
+  import '../scripts/site';
+</script>

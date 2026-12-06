@@ -1,0 +1,49 @@
+---
+import { useT, type Lang } from '../i18n/ui';
+import { AWARDS, EXPERIENCE } from '../data/experience';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useT(lang);
+---
+
+<section class="sec" id="experience" aria-labelledby="xp-h">
+  <div class="sec-head"><h2 id="xp-h">{t('xp.h')}</h2></div>
+  <div class="xp-grid">
+    <ol class="tl" role="list">
+      {
+        EXPERIENCE[lang].map((r) => (
+          <li>
+            <div class="yr">{r.dates}</div>
+            <h3 class="role">{r.role}</h3>
+            <div class="org">{r.org}</div>
+            <p class="what">{r.what}</p>
+          </li>
+        ))
+      }
+    </ol>
+    <div>
+      <h3 class="aside-h">{t('xp.awards')}</h3>
+      <ul class="awards" role="list">
+        {
+          AWARDS[lang].map((a) => (
+            <li class="award">
+              <i aria-hidden="true">
+                <svg>
+                  <use href={`#${a.icon ?? 'i-trophy'}`} />
+                </svg>
+              </i>
+              <div>
+                <em>{a.kind}</em>
+                <b>{a.title}</b>
+                <span>{a.detail}</span>
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+</section>

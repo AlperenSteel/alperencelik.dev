@@ -1,0 +1,47 @@
+---
+import { CHAIN_UI, useT, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useT(lang);
+---
+
+<section class="sec" id="chain" aria-labelledby="chain-h">
+  <div class="sec-head">
+    <h2 id="chain-h">{t('chain.h')}</h2>
+    <p>{t('chain.p')}</p>
+  </div>
+  <div class="panel chain-wrap">
+    <form class="chain-form" id="chainForm" autocomplete="off">
+      <label class="vh" for="cName">{t('chain.name')}</label>
+      <input id="cName" maxlength="24" placeholder={t('chain.name')} />
+      <label class="vh" for="cMsg">{t('chain.msg')}</label>
+      <input id="cMsg" maxlength="120" placeholder={t('chain.msg')} />
+      <button class="btn primary" type="submit" id="mineBtn"
+        ><svg aria-hidden="true"><use href="#i-chain"></use></svg><span>{t('chain.mine')}</span></button
+      >
+    </form>
+    <div class="miner" id="miner">
+      <div class="mono"><span>{t('chain.nonce')}</span><b id="mNonce" class="num">—</b></div>
+      <div class="mono"><span>{t('chain.hash')}</span><b id="mHash">—</b></div>
+      <div><span>{t('chain.diff')}</span><b>000…</b></div>
+      <div class="state" id="mState" role="status" aria-live="polite">{CHAIN_UI[lang].idle}</div>
+    </div>
+    <div class="chain-bar">
+      <span id="chainCount" class="num"></span>
+      <button class="btn ghost" type="button" id="verifyBtn"
+        ><svg aria-hidden="true"><use href="#i-shield"></use></svg><span>{t('chain.verify')}</span></button
+      >
+    </div>
+    <div class="chain" id="chainList" tabindex="0" aria-label={t('chain.h')}></div>
+    <p class="chain-note">{t('chain.note')}</p>
+  </div>
+  <script type="application/json" id="chain-ui" set:html={JSON.stringify(CHAIN_UI[lang])} />
+</section>
+
+<script>
+  import { initChain } from '../scripts/chain';
+  initChain();
+</script>

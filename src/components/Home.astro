@@ -1,0 +1,34 @@
+---
+import Base from '../layouts/Base.astro';
+import Nav from './Nav.astro';
+import Hero from './Hero.astro';
+import About from './About.astro';
+import Projects from './Projects.astro';
+import Experience from './Experience.astro';
+import Chain from './Chain.astro';
+import Footer from './Footer.astro';
+import type { Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+---
+
+<Base lang={lang}>
+  <Nav lang={lang} />
+  <main id="main">
+    <div class="wrap">
+      <Hero lang={lang} />
+      <About lang={lang} />
+      <Projects lang={lang} />
+      <Experience lang={lang} />
+      <Chain lang={lang} />
+    </div>
+  </main>
+  <Footer lang={lang} />
+</Base>
+
+<script>
+  import '../scripts/site';
+</script>

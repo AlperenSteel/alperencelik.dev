@@ -1,0 +1,63 @@
+---
+import { HOME, LANGS, useT, type Lang } from '../i18n/ui';
+import { PERSON } from '../config';
+import { cvLink } from '../lib/cv';
+import { Image } from 'astro:assets';
+import logo from '../assets/logo.jpg';
+
+interface Props {
+  lang: Lang;
+  sections?: boolean;
+}
+const { lang, sections = true } = Astro.props;
+const t = useT(lang);
+const cv = cvLink(lang);
+const links = [
+  ['about', t('nav.about')],
+  ['projects', t('nav.projects')],
+  ['experience', t('nav.experience')],
+  ['chain', t('nav.chain')],
+] as const;
+---
+
+<header class="nav" id="nav">
+  <div class="wrap">
+    <a href={HOME[lang]} class="mark"><Image src={logo} alt="" width={32} height={32} densities={[1, 2]} loading="eager" /><span>{PERSON.name}</span></a>
+    {
+      sections ? (
+        <nav class="links" id="links" aria-label={lang === 'tr' ? 'Bölümler' : 'Sections'}>
+          <span class="pill-ind" id="ind" />
+          {links.map(([id, label]) => (
+            <a href={`#${id}`}>{label}</a>
+          ))}
+        </nav>
+      ) : null
+    }
+    <div class="seg" id="seg" data-lang={lang} role="group" aria-label={t('nav.lang')}>
+      <span class="knob" aria-hidden="true"></span>
+      {
+        LANGS.map((l) => (
+          <a href={HOME[l]} hreflang={l} lang={l} data-l={l} aria-current={l === lang ? 'true' : undefined}>
+            {l.toUpperCase()}
+          </a>
+        ))
+      }
+    </div>
+    {
+      cv && (
+        <a class="cv-btn" href={cv.href} download={cv.download} aria-label={t('hero.cv')}>
+          CV
+        </a>
+      )
+    }
+    <button class="icon-btn theme-btn" id="themeBtn" aria-label={t('nav.theme')}>
+      <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"
+        ><circle cx="12" cy="12" r="4"></circle><path
+          d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"></path></svg
+      >
+      <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"
+        ><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"></path></svg
+      >
+    </button>
+  </div>
+</header>

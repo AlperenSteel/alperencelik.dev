@@ -1,0 +1,66 @@
+---
+import { Image } from 'astro:assets';
+import { useT, type Lang } from '../i18n/ui';
+import { PERSON } from '../config';
+import CopyButton from './CopyButton.astro';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useT(lang);
+
+const photos = import.meta.glob<{ default: ImageMetadata }>('../assets/foto/*.{jpg,jpeg,png,webp,avif}', { eager: true });
+const photo = Object.values(photos)[0]?.default;
+
+const words = PERSON.name.split(' ');
+---
+
+<section class="hero">
+  <div>
+    <div class="status late"><span class="dot" aria-hidden="true"></span><span>{t('hero.status')}</span></div>
+    <h1 aria-label={PERSON.name}>
+      {
+        words.map((w, i) => (
+          <>
+            <span class="w" style={`--i:${i}`} aria-hidden="true">
+              {w}
+            </span>{' '}
+          </>
+        ))
+      }
+    </h1>
+    <ul class="focus late" role="list">
+      {t('hero.focus').map((x) => <li>{x}</li>)}
+    </ul>
+    <ul class="facts late" role="list">
+      <li class="fact"><svg aria-hidden="true"><use href="#i-cap"></use></svg>{t('fact.3')}</li>
+      <li class="fact"><svg aria-hidden="true"><use href="#i-lab"></use></svg>{t('fact.2')}</li>
+      <li class="fact"><svg aria-hidden="true"><use href="#i-trophy"></use></svg>{t('fact.1')}</li>
+    </ul>
+    <div class="actions later">
+      <CopyButton class="btn primary" text={PERSON.email} icon="i-copy" label={t('hero.copy')} done={t('hero.copied')} />
+      <div class="socials">
+        <a class="icon-btn" href={PERSON.github} target="_blank" rel="noopener" aria-label="GitHub"><svg><use href="#i-gh"></use></svg></a>
+        <a class="icon-btn" href={PERSON.linkedin} target="_blank" rel="noopener" aria-label="LinkedIn"><svg><use href="#i-in"></use></svg></a>
+      </div>
+    </div>
+  </div>
+  <div class="photo">
+    <div class="photo-in">
+      {
+        photo ? (
+          <Image src={photo} alt={PERSON.name} widths={[248, 496]} sizes="(max-width: 900px) 112px, 248px" loading="eager" fetchpriority="high" />
+        ) : (
+          <div class="ph">
+            <svg aria-hidden="true">
+              <use href="#i-user" />
+            </svg>
+            <span>{t('photo.ph')}</span>
+          </div>
+        )
+      }
+    </div>
+    <p class="badge"><span>{t('now.label')}</span><small>{t('now.text')}</small></p>
+  </div>
+</section>

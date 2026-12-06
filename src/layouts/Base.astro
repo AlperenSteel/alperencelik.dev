@@ -1,0 +1,73 @@
+---
+import '@fontsource-variable/geist';
+import '@fontsource-variable/geist-mono';
+import '../styles/global.css';
+import Icons from '../components/Icons.astro';
+import { HOME, useT, type Lang } from '../i18n/ui';
+import { PERSON } from '../config';
+
+interface Props {
+  lang: Lang;
+  title?: string;
+  description?: string;
+  noindex?: boolean;
+}
+
+const { lang, title, description, noindex = false } = Astro.props;
+const t = useT(lang);
+const pageTitle = title ?? t('meta.title');
+const desc = description ?? t('meta.desc');
+const site = Astro.site ?? new URL('https://alperencelik.dev');
+const canonical = new URL(Astro.url.pathname, site).href;
+const alt = (l: Lang) => new URL(HOME[l], site).href;
+
+const person = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: PERSON.name,
+  url: alt('tr'),
+  jobTitle: lang === 'tr' ? 'Bilgisayar mühendisliği öğrencisi' : 'Computer engineering student',
+  alumniOf: { '@type': 'CollegeOrUniversity', name: 'Gebze Teknik Üniversitesi' },
+  sameAs: [PERSON.github, PERSON.linkedin],
+};
+---
+
+<!doctype html>
+<html lang={lang} data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={desc} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang="tr" href={alt('tr')} />
+    <link rel="alternate" hreflang="en" href={alt('en')} />
+    <link rel="alternate" hreflang="x-default" href={alt('tr')} />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/favicon.png" type="image/png" sizes="96x96" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta name="theme-color" content="#EDF1F7" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0C1424" media="(prefers-color-scheme: dark)" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={desc} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content={lang === 'tr' ? 'tr_TR' : 'en_US'} />
+    <meta name="twitter:card" content="summary" />
+    <meta name="generator" content={Astro.generator} />
+    <script type="application/ld+json" set:html={JSON.stringify(person)} />
+    <script is:inline>
+      (function () {
+        var t = localStorage.getItem('theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.dataset.theme = t;
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">{t('skip')}</a>
+    <Icons />
+    <slot />
+  </body>
+</html>

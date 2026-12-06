@@ -1,0 +1,18 @@
+---
+interface Props {
+  class: string;
+  text: string;
+  icon: string;
+  label: string;
+  done: string;
+}
+const { class: cls, text, icon, label, done } = Astro.props;
+---
+
+<button class={`${cls} copy`} type="button" data-copy={text}>
+  <span class="copy-ico" aria-hidden="true"
+    ><svg class="cp"><use href={`#${icon}`}></use></svg><svg class="chk"><use href="#i-check"></use></svg></span
+  >
+  <span class="copy-label"><span class="a">{label}</span><span class="b" aria-hidden="true">{done}</span></span>
+  <span class="vh" role="status" data-copy-status data-done={done}></span>
+</button>

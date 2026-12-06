@@ -1,0 +1,45 @@
+---
+import { useT, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useT(lang);
+---
+
+<section class="sec" id="about" aria-labelledby="about-h">
+  <div class="sec-head"><h2 id="about-h">{t('about.h')}</h2></div>
+  <div class="about">
+    <div>
+      <p set:html={t('about.p1')} />
+      <p set:html={t('about.p2')} />
+      <ul class="hobbies" role="list">
+        {
+          t('hobbies').map(([icon, label]) => (
+            <li class="hobby">
+              <svg aria-hidden="true">
+                <use href={`#${icon}`} />
+              </svg>
+              {label}
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+    <div class="skills">
+      {
+        t('skills').map(([group, items]) => (
+          <div>
+            <h3>{group}</h3>
+            <ul class="tags" role="list">
+              {items.map((x) => (
+                <li class="tag">{x}</li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</section>

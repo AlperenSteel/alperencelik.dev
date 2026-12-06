@@ -1,0 +1,63 @@
+---
+import { useT, type Lang } from '../i18n/ui';
+import { PROJECTS, localize } from '../data/projects';
+import { ART } from '../data/art';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useT(lang);
+const projects = PROJECTS.map((p) => localize(p, lang));
+---
+
+<section class="sec" id="projects" aria-labelledby="projects-h">
+  <div class="sec-head">
+    <h2 id="projects-h">{t('projects.h')}</h2>
+    <p>{t('projects.p')}</p>
+  </div>
+  <ul class="plist" id="plist" role="list">
+    {
+      projects.map((p) => (
+        <li class="p" data-art={p.id}>
+          <button class="p-row" type="button" aria-expanded="false" aria-controls={`p-${p.id}`}>
+            <span class="p-name">{p.name}</span>
+            <span class="p-desc">{p.desc}</span>
+            <span class="p-year num">{p.year}</span>
+            <span class="plus" aria-hidden="true" />
+          </button>
+          <div class="p-detail" id={`p-${p.id}`}>
+            <div>
+              <div class="p-inner">
+                <div>
+                  <ul class="bl">
+                    {p.bullets.map((b) => (
+                      <li>{b}</li>
+                    ))}
+                  </ul>
+                  <ul class="chips" role="list">
+                    <li class="chip st">{t(`st.${p.status}`)}</li>
+                    {p.tags.map((x) => (
+                      <li class="chip">{x}</li>
+                    ))}
+                  </ul>
+                  {p.repo && (
+                    <div class="p-links">
+                      <a class="u" href={p.repo} target="_blank" rel="noopener">
+                        {t('projects.code')}
+                      </a>
+                    </div>
+                  )}
+                </div>
+                <div class="p-thumb" set:html={ART[p.id]} />
+              </div>
+            </div>
+          </div>
+        </li>
+      ))
+    }
+  </ul>
+  <div class="preview" id="preview" aria-hidden="true">
+    {Object.entries(ART).map(([k, svg]) => <Fragment set:html={svg.replace('<svg ', `<svg data-k="${k}" `)} />)}
+  </div>
+</section>
