@@ -130,18 +130,6 @@ document.querySelectorAll<HTMLButtonElement>('.copy').forEach((b) => {
   });
 });
 
-const clock = byId('clock');
-if (clock) {
-  const fmt = new Intl.DateTimeFormat('tr-TR', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Istanbul' });
-  const tick = () => {
-    const now = new Date();
-    clock.textContent = fmt.format(now);
-    clock.setAttribute('datetime', now.toISOString());
-  };
-  tick();
-  setInterval(tick, 15000);
-}
-
 const KEYS: Record<string, [string, number]> = {
   a: ['Do', 261.63], s: ['Re', 293.66], d: ['Mi', 329.63], f: ['Fa', 349.23],
   g: ['Sol', 392], h: ['La', 440], j: ['Si', 493.88], k: ['Do', 523.25],

@@ -4,5 +4,4 @@ export const PERSON = {
   email: 'ysfalperen.celik@gmail.com',
   github: 'https://github.com/AlperenSteel',
   linkedin: 'https://www.linkedin.com/in/yusufalperencelik/',
-  timeZone: 'Europe/Istanbul',
 } as const;
