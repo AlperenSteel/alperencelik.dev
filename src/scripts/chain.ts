@@ -21,16 +21,25 @@ export const contentHash = (b: Pick<Block, 'n' | 'm' | 'c' | 'redacted'>) =>
 
 const header = (b: Pick<Block, 'i' | 'prev' | 't'>, c: string, nonce: number) => `${b.i}|${b.prev}|${b.t}|${c}|${nonce}`;
 
-export async function mine(draft: Draft, onProgress?: (nonce: number, hash: string) => void): Promise<Block> {
+export async function mine(draft: Draft, onProgress?: (nonce: number, hash: string) => void, pace = 0): Promise<Block> {
   const c = await contentHash(draft);
-  let last = 0;
+  const start = performance.now();
+  let yielded = start;
+  let shown = 0;
+  let batch = 0;
   for (let nonce = 0; ; nonce++) {
     const hash = await sha256(header(draft, c, nonce));
     if (hash.startsWith(DIFFICULTY)) return { ...draft, nonce, hash };
+    if (!onProgress) continue;
     const now = performance.now();
-    if (onProgress && now - last > 45) {
-      onProgress(nonce, hash);
-      last = now;
+    const slow = pace > 0 && now - start < 4000;
+    if (slow ? ++batch >= pace : now - yielded > 45) {
+      if (now - shown > 70) {
+        onProgress(nonce, hash);
+        shown = now;
+      }
+      batch = 0;
+      yielded = now;
       await new Promise(requestAnimationFrame);
     }
   }
@@ -52,10 +61,10 @@ interface Store {
   append(b: Block): Promise<Block>;
 }
 
-const GENESIS: Draft = { i: 0, prev: '0'.repeat(64), t: Date.parse('2026-12-01T09:00:00Z'), n: 'Yusuf Alperen Çelik', m: 'genesis' };
+const ZERO = '0'.repeat(64);
 
 class LocalStore implements Store {
-  private key = 'chain:v2';
+  private key = 'chain:v3';
   private read(): Block[] {
     try {
       const v = JSON.parse(localStorage.getItem(this.key) ?? '[]');
@@ -65,16 +74,12 @@ class LocalStore implements Store {
     }
   }
   async load() {
-    let chain = this.read();
-    if (!chain.length) {
-      chain = [await mine(GENESIS)];
-      localStorage.setItem(this.key, JSON.stringify(chain));
-    }
-    return chain;
+    return this.read();
   }
   async append(b: Block) {
-    const chain = await this.load();
-    if (b.prev !== chain[chain.length - 1].hash) throw new ConflictError();
+    const chain = this.read();
+    const tip = chain[chain.length - 1];
+    if (tip ? b.prev !== tip.hash : b.i !== 0 || b.prev !== ZERO) throw new ConflictError();
     chain.push(b);
     localStorage.setItem(this.key, JSON.stringify(chain));
     return b;
@@ -109,6 +114,39 @@ class ApiStore implements Store {
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 const short = (h: string) => `${h.slice(0, 8)}…${h.slice(-6)}`;
 const MINE_KEY = 'chain:mine';
+const GLYPHS = '0123456789abcdef';
+
+function roll(el: HTMLElement, text: string) {
+  const shape = [...text].map((ch) => (GLYPHS.includes(ch) ? 'd' : ch)).join('');
+  if (el.dataset.shape !== shape) {
+    el.dataset.shape = shape;
+    el.classList.add('roll');
+    el.replaceChildren(
+      ...[...text].map((ch) => {
+        const cell = document.createElement('span');
+        if (!GLYPHS.includes(ch)) {
+          cell.className = 'st';
+          cell.textContent = ch;
+          return cell;
+        }
+        cell.className = 'dg';
+        const strip = document.createElement('span');
+        strip.className = 'strip';
+        strip.style.transform = `translateY(${-GLYPHS.indexOf(ch) * 1.25}em)`;
+        for (const g of GLYPHS) strip.append(Object.assign(document.createElement('span'), { textContent: g }));
+        cell.append(strip);
+        return cell;
+      }),
+    );
+    el.setAttribute('aria-label', text);
+    return;
+  }
+  [...text].forEach((ch, i) => {
+    const strip = (el.children[i] as HTMLElement).firstElementChild as HTMLElement | null;
+    if (strip) strip.style.transform = `translateY(${-GLYPHS.indexOf(ch) * 1.25}em)`;
+  });
+  el.setAttribute('aria-label', text);
+}
 
 export function initChain() {
   const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T | null;
@@ -137,34 +175,36 @@ export function initChain() {
   const mineSet = new Set<string>(JSON.parse(localStorage.getItem(MINE_KEY) ?? '[]'));
   const date = new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : 'tr-TR', { day: 'numeric', month: 'short' });
 
-  function setState(kind: 'idle' | 'mining' | 'found' | 'error' | 'valid' | 'invalid', text?: string) {
-    miner.classList.toggle('found', kind === 'found' || kind === 'valid');
+  function setState(kind: 'idle' | 'mining' | 'found' | 'adding' | 'added' | 'error' | 'valid' | 'invalid', text?: string) {
+    miner.classList.toggle('found', kind === 'found' || kind === 'adding' || kind === 'added' || kind === 'valid');
     const icon = (id: string) => `<svg width="16" height="16" aria-hidden="true"><use href="#${id}"/></svg>`;
     state.innerHTML =
-      kind === 'mining'
-        ? `<span class="spin" aria-hidden="true"></span>${esc(ui.mining)}`
-        : kind === 'found'
-          ? icon('i-check') + esc(ui.found)
+      kind === 'mining' || kind === 'adding'
+        ? `<span class="spin" aria-hidden="true"></span>${esc(kind === 'mining' ? ui.mining : ui.adding)}`
+        : kind === 'found' || kind === 'added'
+          ? icon('i-check') + esc(kind === 'found' ? ui.found : ui.added)
           : kind === 'valid'
             ? icon('i-shield') + esc(text!)
             : kind === 'error' || kind === 'invalid'
               ? `<span class="err">${esc(text!)}</span>`
-              : esc(ui.idle);
+              : esc(chain.length ? ui.idle : ui.idleGenesis);
   }
 
   function blockHTML(b: Block, isNew: boolean) {
     const genesis = b.i === 0;
-    const text = genesis ? ui.genesis : b.redacted ? ui.redacted : b.m;
+    const text = b.redacted ? ui.redacted : b.m;
     return `<div class="blk-g${isNew ? ' new' : ''}">${genesis ? '' : '<span class="link" aria-hidden="true"><i></i><i></i></span>'}
       <article class="blk${genesis ? ' genesis' : ''}${mineSet.has(b.hash) ? ' mine' : ''}">
         <div class="top"><span class="idx num">#${b.i}${genesis ? ' Genesis' : ''}</span><span>${date.format(b.t)} <span class="ok" aria-hidden="true">✓</span></span></div>
-        <p class="msg">${esc(text)}</p><div class="by">${esc(b.n || ui.anon)}</div>
+        <p class="msg" title="${esc(text)}">${esc(text)}</p><div class="by">${esc(b.n || ui.anon)}</div>
         <div class="hashes"><span>hash</span><span><span class="z">${b.hash.slice(0, 3)}</span>${short(b.hash).slice(3)}</span><span>${esc(ui.prev)}</span><span>${short(b.prev)}</span></div>
       </article></div>`;
   }
 
   function render(animateLast = false) {
-    list!.innerHTML = chain.map((b, i) => blockHTML(b, animateLast && i === chain.length - 1)).join('');
+    list!.innerHTML = chain.length
+      ? chain.map((b, i) => blockHTML(b, animateLast && i === chain.length - 1)).join('')
+      : `<div class="waking empty" role="status"><svg aria-hidden="true"><use href="#i-chain"/></svg><div><b>${esc(ui.emptyTitle)}</b><p>${esc(ui.emptyNote)}</p></div></div>`;
     count.textContent = tx('count', chain.length);
   }
 
@@ -193,6 +233,7 @@ export function initChain() {
         }
       }
       render();
+      setState('idle');
     } catch {
       list!.innerHTML = '';
       setState('error', ui.netErr);
@@ -204,7 +245,7 @@ export function initChain() {
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
-    if (busy || !chain.length) return;
+    if (busy) return;
     const m = msg.value.trim();
     if (!m) {
       setState('error', ui.empty);
@@ -217,13 +258,21 @@ export function initChain() {
     try {
       for (let attempt = 0; ; attempt++) {
         const tip = chain[chain.length - 1];
-        const block = await mine({ i: tip.i + 1, prev: tip.hash, t: Date.now(), n: name.value.trim(), m }, (nonce, h) => {
-          nonceEl.textContent = nonce.toLocaleString(lang);
-          hashEl.textContent = short(h);
-        });
-        await new Promise((r) => setTimeout(r, reduce ? 0 : Math.max(0, 1100 - (performance.now() - started))));
-        nonceEl.textContent = block.nonce.toLocaleString(lang);
-        hashEl.textContent = short(block.hash);
+        const block = await mine(
+          { i: tip ? tip.i + 1 : 0, prev: tip ? tip.hash : ZERO, t: Date.now(), n: name.value.trim(), m },
+          (nonce, h) => {
+            roll(nonceEl, nonce.toLocaleString(lang));
+            roll(hashEl, short(h));
+          },
+          reduce ? 0 : 12,
+        );
+        await new Promise((r) => setTimeout(r, reduce ? 0 : Math.max(0, 2200 - (performance.now() - started))));
+        roll(nonceEl, block.nonce.toLocaleString(lang));
+        roll(hashEl, short(block.hash));
+        setState('found');
+        await new Promise((r) => setTimeout(r, reduce ? 0 : 1000));
+        setState('adding');
+        await new Promise((r) => setTimeout(r, reduce ? 0 : 500));
         try {
           const saved = await store.append(block);
           chain.push(saved);
@@ -239,19 +288,26 @@ export function initChain() {
           setState('mining');
         }
       }
-      setState('found');
+      setState('added');
       render(true);
       list!.scrollTo({ left: list!.scrollWidth, behavior: reduce ? 'auto' : 'smooth' });
       msg.value = '';
     } catch (err) {
-      setState('error', err instanceof RejectedError ? ui.rejected : err instanceof RateLimitedError ? ui.rateLimited : ui.netErr);
+      setState(
+        'error',
+        err instanceof RejectedError
+          ? ui.rejected
+          : err instanceof RateLimitedError
+            ? ui.rateLimited
+            : ui.netErr,
+      );
     } finally {
       lock(false);
     }
   });
 
   $('verifyBtn')?.addEventListener('click', async () => {
-    if (busy) return;
+    if (busy || !chain.length) return;
     busy = true;
     const els = [...list.querySelectorAll<HTMLElement>('.blk')];
     const links = els.map((el) => el.parentElement!.querySelector<HTMLElement>('.link'));

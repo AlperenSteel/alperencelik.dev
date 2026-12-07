@@ -177,10 +177,15 @@ h2{font-size:clamp(26px,2.8vw,34px);line-height:1.1;font-weight:700;letter-spaci
 .chain-form input{border:1px solid var(--line-2);background:var(--bg);border-radius:7px;height:40px;padding:0 12px;font-size:14.5px;outline:none;color:var(--ink);transition:border-color .2s}
 .chain-form input:focus{border-color:var(--ink)}
 .chain-form input::placeholder{color:var(--muted)}
-.chain-form input:disabled{opacity:.6}
+.chain-form input:disabled,.chain-form .btn:disabled{opacity:.6}
+.chain-form .btn:disabled{cursor:default}
 .miner{display:grid;grid-template-columns:repeat(3,auto) 1fr;gap:28px;align-items:center;margin-top:10px;padding:10px 14px;border-radius:7px;background:var(--surface);border:1px solid var(--line);font-size:12.5px;color:var(--muted);min-height:52px}
-.miner b{display:block;color:var(--ink);font-weight:500;font-size:13.5px}
+.miner b{display:block;color:var(--ink);font-weight:500;font-size:13.5px;height:1.25em;line-height:1.25em}
 .miner .mono b{font-family:var(--mono)}
+.miner b.roll{display:flex;height:1.25em;line-height:1.25em;overflow:hidden}
+.roll .dg{display:inline-block;height:1.25em;overflow:hidden}
+.roll .strip{display:flex;flex-direction:column;transition:transform .22s var(--ease)}
+.roll .strip span,.roll .st{display:block;height:1.25em;line-height:1.25em;text-align:center}
 .miner .state{justify-self:end;font-weight:600;color:var(--ink);display:flex;align-items:center;gap:8px;font-size:14px}
 .spin{width:14px;height:14px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--ink);animation:sp .7s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
@@ -193,38 +198,42 @@ h2{font-size:clamp(26px,2.8vw,34px);line-height:1.1;font-weight:700;letter-spaci
 .chain.dragging{cursor:grabbing;scroll-snap-type:none}
 .tl li,.award,.tag,.focus li,.chip,.fact,.hobby{cursor:default}
 .blk-g{display:flex;align-items:center;flex:none;scroll-snap-align:start}
-.link{width:32px;height:12px;position:relative;flex:none}
-.link i{position:absolute;top:1px;width:19px;height:10px;border:2px solid var(--line-2);border-radius:6px;transition:border-color .25s}
+.link{width:26px;height:12px;position:relative;flex:none}
+.link i{position:absolute;top:1px;width:16px;height:10px;border:2px solid var(--line-2);border-radius:6px;transition:border-color .25s}
 .link i:first-child{left:-1px}
 .link i:last-child{right:-1px;transition-delay:.06s}
 .link.hot i{border-color:var(--ink)}
 .link.on i{border-color:var(--ok);animation:ringOn .4s var(--spring) both}
 .link.on i:last-child{animation-delay:.12s}
 .link.bad i{border-color:var(--alert)}
-.blk{width:232px;padding:14px;border-radius:10px;background:var(--surface);border:1px solid var(--line);transition:border-color .25s}
+.blk{width:184px;align-self:stretch;display:flex;flex-direction:column;padding:10px 12px;border-radius:9px;background:var(--surface);border:1px solid var(--line);transition:border-color .25s,box-shadow .25s}
 .blk:hover{border-color:var(--ink)}
-.blk .top{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--muted)}
-.blk .idx{font-weight:700;color:var(--ink);font-size:14px}
-.blk .msg{font-size:14.5px;line-height:1.45;color:var(--ink);margin:8px 0 6px;min-height:42px}
-.blk .by{font-size:13.5px;font-weight:600;color:var(--body)}
-.blk .hashes{margin-top:10px;padding-top:8px;border-top:1px dashed var(--line-2);font-size:11.5px;color:var(--muted);display:grid;grid-template-columns:auto 1fr;gap:3px 10px}
+.blk .top{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:var(--muted)}
+.blk .idx{font-weight:700;color:var(--ink);font-size:13px}
+.blk .msg{font-size:13.5px;line-height:1.4;color:var(--ink);margin:6px 0 4px;min-height:38px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.blk .by{margin-bottom:8px;font-size:12.5px;font-weight:600;color:var(--body);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.blk .hashes{margin-top:auto;padding-top:6px;border-top:1px dashed var(--line-2);font-size:10.5px;color:var(--muted);display:grid;grid-template-columns:auto 1fr;gap:3px 10px}
 .blk .hashes span:nth-child(even){font-family:var(--mono);color:var(--body);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .blk .hashes .z{color:var(--accent-ink);font-weight:600}
 .blk.genesis{background:var(--surface-2);border-color:var(--line-2)}
+.blk.genesis{width:236px}
+.blk.genesis .msg{-webkit-line-clamp:4}
 .blk.mine{border-color:var(--accent)}
 .blk .ok{opacity:0;transform:scale(.4);color:var(--ok);font-weight:700;transition:opacity .2s,transform .35s var(--spring)}
-.blk.verified{border-color:color-mix(in srgb,var(--ok) 60%,var(--line))}
+.blk.verified{border-color:var(--ok);box-shadow:0 0 0 1px var(--ok)}
 .blk.verified .ok{opacity:1;transform:none}
 .blk.bad{border-color:var(--alert)}
-.blk-g.new .link i:first-child{animation:ringIn .45s var(--spring) .05s both,ringLock .5s var(--ease) .9s}
-.blk-g.new .link i:last-child{animation:ringIn .45s var(--spring) .22s both,ringLock .5s var(--ease) .98s}
-.blk-g.new .blk{animation:blkIn .6s var(--ease) .3s both}
+.blk-g.new .link i:first-child{animation:ringIn .55s var(--spring) .1s both,ringLock .6s var(--ease) 1.5s}
+.blk-g.new .link i:last-child{animation:ringIn .55s var(--spring) .4s both,ringLock .6s var(--ease) 1.62s}
+.blk-g.new .blk{animation:blkIn .8s var(--ease) .7s both}
 @keyframes blkIn{from{opacity:0;transform:translateX(32px)}to{opacity:1;transform:none}}
 @keyframes ringLock{45%{border-color:var(--accent);transform:scale(1.2)}}
 @keyframes ringIn{from{opacity:0;transform:translateX(-10px) scale(.4)}to{opacity:1;transform:none}}
 @keyframes ringOn{40%{transform:scale(1.25)}}
 .waking{display:flex;gap:12px;align-items:flex-start;width:100%;max-width:560px;padding:16px;border-radius:10px;border:1px dashed var(--line-2);background:var(--surface)}
 .waking .spin{flex:none;margin-top:3px}
+.waking.empty>svg{flex:none;width:18px;height:18px;margin-top:1px;color:var(--accent)}
+.chain:has(.empty){cursor:default}
 .waking b{display:block;font-size:14.5px;font-weight:650;color:var(--ink)}
 .waking p{margin-top:4px;font-size:13.5px;line-height:1.5;color:var(--muted)}
 
