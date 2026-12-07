@@ -191,7 +191,7 @@ h2{font-size:clamp(26px,2.8vw,34px);line-height:1.1;font-weight:700;letter-spaci
 .chain-bar .btn{height:34px;font-size:13.5px;padding:0 12px}
 .chain{display:flex;overflow-x:auto;padding:4px 2px 18px;scroll-snap-type:x proximity;scrollbar-width:thin;cursor:grab;user-select:none;-webkit-user-select:none}
 .chain.dragging{cursor:grabbing;scroll-snap-type:none}
-.tl li,.award{cursor:default}
+.tl li,.award,.tag,.focus li,.chip,.fact,.hobby{cursor:default}
 .blk-g{display:flex;align-items:center;flex:none;scroll-snap-align:start}
 .link{width:28px;height:2px;background:var(--line-2);position:relative;transform-origin:left;transition:background-color .25s}
 .link.hot{background:var(--ok)}
