@@ -166,6 +166,8 @@ export const CHAIN_UI: Record<Lang, Record<string, string>> = {
     netErr: 'Zincire ulaşılamadı. Biraz sonra tekrar dene.',
     rejected: 'Bu mesaj kabul edilmedi. Link, küfür ve aşırı uzun mesajlar zincire eklenmez.',
     rateLimited: 'Kısa sürede çok fazla blok kazdın. Birkaç dakika sonra tekrar dene.',
+    waking: 'Zincir başlatılıyor…',
+    wakingNote: 'İmzalar, Spring Boot ile yazdığım bir sunucuda ve PostgreSQL veritabanında tutuluyor. Sunucu ziyaret olmayınca uykuya geçiyor; uyanması bir dakika kadar sürebilir.',
   },
   en: {
     idle: 'Ready to mine',
@@ -183,5 +185,7 @@ export const CHAIN_UI: Record<Lang, Record<string, string>> = {
     netErr: "Couldn't reach the chain. Try again in a moment.",
     rejected: "This message was not accepted. Links, profanity and overly long messages aren't added to the chain.",
     rateLimited: "You've mined too many blocks in a short time. Try again in a few minutes.",
+    waking: 'Starting the chain…',
+    wakingNote: 'Signatures are stored by a Spring Boot service I wrote, backed by PostgreSQL. The server sleeps when there are no visitors, so waking it up can take about a minute.',
   },
 };

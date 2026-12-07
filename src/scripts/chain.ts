@@ -87,7 +87,7 @@ class ApiStore implements Store {
     this.base = base;
   }
   async load() {
-    const r = await fetch(`${this.base}/chain`, { headers: { Accept: 'application/json' } });
+    const r = await fetch(`${this.base}/chain`, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(60_000) });
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
     return (await r.json()) as Block[];
   }
@@ -173,12 +173,32 @@ export function initChain() {
     [msg, name, btn].forEach((el) => (el.disabled = on));
   };
 
+  function showWaking() {
+    list!.innerHTML = `<div class="waking" role="status"><span class="spin" aria-hidden="true"></span><div><b>${esc(ui.waking)}</b><p>${esc(ui.wakingNote)}</p></div></div>`;
+  }
+
   async function load() {
+    lock(true);
+    const waking = api ? setTimeout(showWaking, 1200) : 0;
+    const deadline = Date.now() + 120_000;
     try {
-      chain = await store.load();
+      for (;;) {
+        try {
+          chain = await store.load();
+          break;
+        } catch (err) {
+          if (!api || Date.now() > deadline) throw err;
+          showWaking();
+          await new Promise((r) => setTimeout(r, 4000));
+        }
+      }
       render();
     } catch {
+      list!.innerHTML = '';
       setState('error', ui.netErr);
+    } finally {
+      clearTimeout(waking);
+      lock(false);
     }
   }
 
