@@ -270,6 +270,28 @@ export function initChain() {
     busy = false;
   });
 
+  let drag: { x: number; left: number; id: number } | null = null;
+  list.addEventListener('pointerdown', (e) => {
+    if (e.pointerType !== 'mouse' || e.button !== 0 || list.scrollWidth <= list.clientWidth) return;
+    drag = { x: e.clientX, left: list.scrollLeft, id: e.pointerId };
+  });
+  list.addEventListener('pointermove', (e) => {
+    if (!drag) return;
+    const dx = e.clientX - drag.x;
+    if (!list.classList.contains('dragging')) {
+      if (Math.abs(dx) < 4) return;
+      list.classList.add('dragging');
+      list.setPointerCapture(drag.id);
+    }
+    list.scrollLeft = drag.left - dx;
+  });
+  const endDrag = () => {
+    drag = null;
+    list.classList.remove('dragging');
+  };
+  list.addEventListener('pointerup', endDrag);
+  list.addEventListener('pointercancel', endDrag);
+
   list.addEventListener('pointerover', (e) => {
     list.querySelectorAll('.link.hot').forEach((l) => l.classList.remove('hot'));
     (e.target as HTMLElement).closest('.blk-g')?.querySelector('.link')?.classList.add('hot');
