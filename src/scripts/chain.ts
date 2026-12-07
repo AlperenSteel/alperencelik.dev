@@ -155,7 +155,7 @@ export function initChain() {
   function blockHTML(b: Block, isNew: boolean) {
     const genesis = b.i === 0;
     const text = genesis ? ui.genesis : b.redacted ? ui.redacted : b.m;
-    return `<div class="blk-g${isNew ? ' new' : ''}">${genesis ? '' : '<span class="link" aria-hidden="true"></span>'}
+    return `<div class="blk-g${isNew ? ' new' : ''}">${genesis ? '' : '<span class="link" aria-hidden="true"><i></i><i></i></span>'}
       <article class="blk${genesis ? ' genesis' : ''}${mineSet.has(b.hash) ? ' mine' : ''}">
         <div class="top"><span class="idx num">#${b.i}${genesis ? ' Genesis' : ''}</span><span>${date.format(b.t)} <span class="ok" aria-hidden="true">✓</span></span></div>
         <p class="msg">${esc(text)}</p><div class="by">${esc(b.n || ui.anon)}</div>
@@ -254,16 +254,25 @@ export function initChain() {
     if (busy) return;
     busy = true;
     const els = [...list.querySelectorAll<HTMLElement>('.blk')];
-    els.forEach((el) => el.classList.remove('verified'));
+    const links = els.map((el) => el.parentElement!.querySelector<HTMLElement>('.link'));
+    els.forEach((el) => el.classList.remove('verified', 'bad'));
+    links.forEach((l) => l?.classList.remove('on', 'bad'));
+    const wait = (ms: number) => new Promise((r) => setTimeout(r, reduce ? 0 : ms));
     let bad = -1;
     for (let i = 0; i < chain.length; i++) {
-      if (!(await verifyBlock(chain, i))) {
+      const ok = await verifyBlock(chain, i);
+      list.scrollTo({ left: (els[i].parentElement as HTMLElement).offsetLeft - 40, behavior: reduce ? 'auto' : 'smooth' });
+      if (links[i]) {
+        links[i]!.classList.add(ok ? 'on' : 'bad');
+        await wait(340);
+      }
+      if (!ok) {
+        els[i].classList.add('bad');
         bad = i;
         break;
       }
       els[i].classList.add('verified');
-      list.scrollTo({ left: (els[i].parentElement as HTMLElement).offsetLeft - 40, behavior: reduce ? 'auto' : 'smooth' });
-      await new Promise((r) => setTimeout(r, reduce ? 0 : 220));
+      await wait(180);
     }
     if (bad < 0) setState('valid', tx('valid', chain.length));
     else setState('invalid', tx('invalid', bad));

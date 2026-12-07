@@ -193,8 +193,14 @@ h2{font-size:clamp(26px,2.8vw,34px);line-height:1.1;font-weight:700;letter-spaci
 .chain.dragging{cursor:grabbing;scroll-snap-type:none}
 .tl li,.award,.tag,.focus li,.chip,.fact,.hobby{cursor:default}
 .blk-g{display:flex;align-items:center;flex:none;scroll-snap-align:start}
-.link{width:28px;height:2px;background:var(--line-2);position:relative;transform-origin:left;transition:background-color .25s}
-.link.hot{background:var(--ok)}
+.link{width:32px;height:12px;position:relative;flex:none}
+.link i{position:absolute;top:1px;width:19px;height:10px;border:2px solid var(--line-2);border-radius:6px;transition:border-color .25s}
+.link i:first-child{left:-1px}
+.link i:last-child{right:-1px;transition-delay:.06s}
+.link.hot i{border-color:var(--ink)}
+.link.on i{border-color:var(--ok);animation:ringOn .4s var(--spring) both}
+.link.on i:last-child{animation-delay:.12s}
+.link.bad i{border-color:var(--alert)}
 .blk{width:232px;padding:14px;border-radius:10px;background:var(--surface);border:1px solid var(--line);transition:border-color .25s}
 .blk:hover{border-color:var(--ink)}
 .blk .top{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--muted)}
@@ -209,11 +215,14 @@ h2{font-size:clamp(26px,2.8vw,34px);line-height:1.1;font-weight:700;letter-spaci
 .blk .ok{opacity:0;transform:scale(.4);color:var(--ok);font-weight:700;transition:opacity .2s,transform .35s var(--spring)}
 .blk.verified{border-color:color-mix(in srgb,var(--ok) 60%,var(--line))}
 .blk.verified .ok{opacity:1;transform:none}
-.blk-g.new .blk{animation:blkIn .6s var(--ease) both}
-.blk-g.new .link{animation:linkIn .45s var(--ease) both}
+.blk.bad{border-color:var(--alert)}
+.blk-g.new .link i:first-child{animation:ringIn .45s var(--spring) .05s both,ringLock .5s var(--ease) .9s}
+.blk-g.new .link i:last-child{animation:ringIn .45s var(--spring) .22s both,ringLock .5s var(--ease) .98s}
+.blk-g.new .blk{animation:blkIn .6s var(--ease) .3s both}
 @keyframes blkIn{from{opacity:0;transform:translateX(32px)}to{opacity:1;transform:none}}
-@keyframes linkIn{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-.chain-note{font-size:13px;color:var(--muted);margin-top:4px}
+@keyframes ringLock{45%{border-color:var(--accent);transform:scale(1.2)}}
+@keyframes ringIn{from{opacity:0;transform:translateX(-10px) scale(.4)}to{opacity:1;transform:none}}
+@keyframes ringOn{40%{transform:scale(1.25)}}
 .waking{display:flex;gap:12px;align-items:flex-start;width:100%;max-width:560px;padding:16px;border-radius:10px;border:1px dashed var(--line-2);background:var(--surface)}
 .waking .spin{flex:none;margin-top:3px}
 .waking b{display:block;font-size:14.5px;font-weight:650;color:var(--ink)}

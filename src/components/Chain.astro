@@ -36,7 +36,6 @@ const t = useT(lang);
       >
     </div>
     <div class="chain" id="chainList" tabindex="0" aria-label={t('chain.h')}></div>
-    <p class="chain-note">{t('chain.note')}</p>
   </div>
   <script type="application/json" id="chain-ui" set:html={JSON.stringify(CHAIN_UI[lang])} />
 </section>
