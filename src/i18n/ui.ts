@@ -7,7 +7,7 @@ type Skill = [group: string, items: string[]];
 type Hobby = [icon: string, label: string];
 
 const tr = {
-  'meta.title': 'Yusuf Alperen Çelik · Backend geliştirici',
+  'meta.title': 'Yusuf Alperen Çelik · Bilgisayar Mühendisliği Öğrencisi',
   'meta.desc':
     "Gebze Teknik Üniversitesi bilgisayar mühendisliği 4. Sınıf öğrencisiyim. Backend, blokzincir, ML & Deep Learning alanlarına ilgi duyuyorum; TÜBİTAK BİLGEM'de Aday Araştırmacı olarak görev alıyorum.",
   'skip': 'İçeriğe geç',
@@ -17,7 +17,6 @@ const tr = {
   'nav.chain': 'İmza zinciri',
   'nav.lang': 'Dil',
   'nav.theme': 'Temayı değiştir',
-  'hero.status': 'İletişim açık.',
   'hero.focus': ['Backend', 'Blokzincir', 'ML & Deep Learning'] as string[],
   'hero.copy': 'E-postayı kopyala',
   'hero.copied': 'Kopyalandı',
@@ -73,7 +72,7 @@ const tr = {
 };
 
 const en: typeof tr = {
-  'meta.title': 'Yusuf Alperen Çelik · Backend developer',
+  'meta.title': 'Yusuf Alperen Çelik · Computer Engineering Student',
   'meta.desc':
     "I'm a fourth-year computer engineering student at Gebze Technical University, interested in backend, blockchain, and ML & deep learning. I work as a Candidate Researcher at TÜBİTAK BİLGEM.",
   'skip': 'Skip to content',
@@ -83,7 +82,6 @@ const en: typeof tr = {
   'nav.chain': 'Signature chain',
   'nav.lang': 'Language',
   'nav.theme': 'Toggle theme',
-  'hero.status': 'Open to contact.',
   'hero.focus': ['Backend', 'Blockchain', 'ML & Deep Learning'],
   'hero.copy': 'Copy email',
   'hero.copied': 'Copied',
