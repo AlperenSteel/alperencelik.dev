@@ -20,7 +20,7 @@ const desc = description ?? t('meta.desc');
 const site = Astro.site ?? new URL('https://alperencelik.dev');
 const canonical = new URL(Astro.url.pathname, site).href;
 const alt = (l: Lang) => new URL(HOME[l], site).href;
-const ogImage = new URL(`/og-${lang}.png`, site).href;
+const ogImage = new URL(`/og-${lang}-2.png`, site).href;
 
 const person = {
   '@context': 'https://schema.org',
